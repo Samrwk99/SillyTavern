@@ -1920,7 +1920,7 @@ router.post('/status', async function (request, statusResponse) {
 
             try {
                 const models = await fetchGoogleModels(modelsUrl);
-                console.info('Available Google AI Studio models:', models.map(m => m.id));
+                console.info('Available Google AI Studio models:', models.length);                 console.debug('Available Google AI Studio models:', models.map(m => m.id));
                 return statusResponse.send({ data: models });
             } catch (error) {
                 if (error instanceof GoogleModelsHttpError) {
@@ -2126,17 +2126,18 @@ router.post('/status', async function (request, statusResponse) {
                     };
                 });
 
-                console.info('Available OpenRouter models:', models);
+                console.info('Available OpenRouter models:', data.data.length);                 console.debug('Available OpenRouter models:', models);
             } else if (request.body.chat_completion_source === CHAT_COMPLETION_SOURCES.MISTRALAI) {
                 const models = data?.data;
-                console.info(models);
+                console.info('Available MistralAI models:', Array.isArray(models) ? models.length : 0);
+                console.debug('Available MistralAI models:', models);
             } else {
                 const models = data?.data;
 
                 if (Array.isArray(models)) {
                     const modelIds = models.filter(x => x && typeof x === 'object').map(x => x.id).sort();
-//                    console.info('Available models:', modelIds);
-                    console.info(`Available [${request.body.chat_completion_source}] models:`, modelIds.length);
+                    console.info(`Available ${request.body.chat_completion_source} models:`, modelIds.length);
+                    console.debug(`Available ${request.body.chat_completion_source} models:`, modelIds);
                 } else {
                     console.warn('Chat Completion endpoint did not return a list of models.');
                 }
