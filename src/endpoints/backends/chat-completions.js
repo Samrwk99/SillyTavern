@@ -1900,7 +1900,7 @@ router.post('/status', async function (request, statusResponse) {
                         }
                     }
 
-                    console.debug('Available Fireworks models:', models.map(m => m.id));
+                    console.debug('Available Fireworks models:', compactModelLists ? models.length : models.map(m => m.id));
                     return statusResponse.send({ data: models });
                 } else {
                     console.warn('Fireworks models endpoint failed:', response.status, response.statusText);
@@ -2054,7 +2054,7 @@ router.post('/status', async function (request, statusResponse) {
                         ? data.result.map(model => ({ ...model, id: model.name }))
                         : [];
 
-                    console.debug('Available Cloudflare Workers AI models:', models.map(m => m.id));
+                    console.debug('Available Cloudflare Workers AI models:', compactModelLists ? models.length : models.map(m => m.id));
                     return statusResponse.send({ data: models });
                 } else {
                     console.warn('Cloudflare Workers AI models endpoint failed:', response.status, response.statusText);
