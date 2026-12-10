@@ -112,6 +112,11 @@ const cachingAtDepth = (() => {
 const enableAdaptiveThinking = getConfigValue('claude.enableAdaptiveThinking', true, 'boolean');
 
 /**
+ * When enabled, the /status endpoint logs model counts instead of full model lists.
+ */
+const compactModelLists = getConfigValue('logging.compactModelLists', false, 'boolean');
+
+/**
  * Lazily-cached HMAC key (instance cookie secret) for session-affinity hashing.
  * @type {string|undefined}
  */
@@ -1920,7 +1925,7 @@ router.post('/status', async function (request, statusResponse) {
 
             try {
                 const models = await fetchGoogleModels(modelsUrl);
-                console.info('Available Google AI Studio models:', models.length);
+                console.info('Available Google AI Studio models:', compactModelLists ? models.length : models.map(m => m.id));
                 return statusResponse.send({ data: models });
             } catch (error) {
                 if (error instanceof GoogleModelsHttpError) {
@@ -2126,16 +2131,25 @@ router.post('/status', async function (request, statusResponse) {
                     };
                 });
 
-                console.info('Available OpenRouter models:', data.data.length);
+                console.info('Available OpenRouter models:', compactModelLists ? data.data.length : models);
             } else if (request.body.chat_completion_source === CHAT_COMPLETION_SOURCES.MISTRALAI) {
                 const models = data?.data;
-                console.info('Available MistralAI models:', Array.isArray(models) ? models.length : 0);
+                if (compactModelLists) {
+                    console.info('Available MistralAI models:', Array.isArray(models) ? models.length : 0);
+                } else {
+                    console.info(models);
+                }
             } else {
                 const models = data?.data;
 
                 if (Array.isArray(models)) {
-                    const modelCount = models.filter(x => x && typeof x === 'object').length;
-                    console.info(`Available ${request.body.chat_completion_source} models:`, modelCount);
+                    if (compactModelLists) {
+                        const modelCount = models.filter(x => x && typeof x === 'object').length;
+                        console.info(`Available ${request.body.chat_completion_source} models:`, modelCount);
+                    } else {
+                        const modelIds = models.filter(x => x && typeof x === 'object').map(x => x.id).sort();
+                        console.info('Available models:', modelIds);
+                    }
                 } else {
                     console.warn('Chat Completion endpoint did not return a list of models.');
                 }
