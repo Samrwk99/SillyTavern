@@ -187,6 +187,9 @@ logging:
   enableAccessLog: true
   # Minimum log level to display in the terminal (DEBUG = 0, INFO = 1, WARN = 2, ERROR = 3)
   minLogLevel: 0
+  # Log only the number of available models when connecting to a Chat Completion API
+  # If disabled, the full list of model IDs is printed to the console
+  compactModelLists: false
 # -- RATE LIMITING CONFIGURATION --
 rateLimiting:
   # Use any of the enabled headers in the `forwardedHeaders` section to identify the client IP for rate limiting.
